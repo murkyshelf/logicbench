@@ -1,4 +1,4 @@
-//! Edge-triggered sequential cells, using the port order in logisim-std's memory factories.
+//! D flip-flops and registers (edge or level triggered), using the port order in logisim-std's memory factories.
 use logisim_core::{CircuitWires, ComponentInstance};
 use logisim_data::StandardAttrs;
 use std::fmt::Write;
@@ -10,14 +10,20 @@ struct Cell {
     qbar: Option<String>,
     clear: Option<String>,
     enable: Option<String>,
+    preset: Option<String>,
     width: u8,
-    rising: bool,
+    /// `high`/`low` triggers make the cell a transparent latch.
+    level: bool,
+    /// Rising edge or high level; otherwise falling edge or low level.
+    active_high: bool,
 }
 
 fn cell(c: &ComponentInstance, w: &CircuitWires) -> Result<Cell, String> {
-    let rising = match c.attrs.get_str(StandardAttrs::TRIGGER, "rising") {
-        "rising" => true,
-        "falling" => false,
+    let (level, active_high) = match c.attrs.get_str(StandardAttrs::TRIGGER, "rising") {
+        "rising" => (false, true),
+        "falling" => (false, false),
+        "high" => (true, true),
+        "low" => (true, false),
         other => return Err(format!("unsupported sequential trigger '{other}'")),
     };
     let ports = c.ports();
@@ -51,9 +57,6 @@ fn cell(c: &ComponentInstance, w: &CircuitWires) -> Result<Cell, String> {
     let net = |i: usize| nets[i].0.clone();
     let control = |i: usize| (!nets[i].1).then(|| net(i));
     let dff = q == 2;
-    if dff && control(5).is_some() {
-        return Err("asynchronous D flip-flop preset is unsupported".into());
-    }
     Ok(Cell {
         d: net(d),
         clk: net(clk),
@@ -61,8 +64,10 @@ fn cell(c: &ComponentInstance, w: &CircuitWires) -> Result<Cell, String> {
         qbar: dff.then(|| net(3)),
         clear: control(clear),
         enable: if dff { None } else { control(4) },
+        preset: if dff { control(5) } else { None },
         width: ports[q].width.width(),
-        rising,
+        level,
+        active_high,
     })
 }
 
@@ -78,8 +83,10 @@ pub(crate) fn emit(c: &ComponentInstance, w: &CircuitWires, vhdl: bool, out: &mu
         qbar,
         clear,
         enable,
+        preset,
         width,
-        rising,
+        level,
+        active_high,
     } = cell(c, w).expect("sequential cell passed DRC");
     let state = format!("{q}_state");
     if vhdl {
@@ -91,20 +98,36 @@ pub(crate) fn emit(c: &ComponentInstance, w: &CircuitWires, vhdl: bool, out: &mu
                 "(others => '0')",
             )
         };
-        let edge = if rising {
-            "rising_edge"
-        } else {
-            "falling_edge"
-        };
-        let sensitivity = clear.as_ref().map_or(String::new(), |r| format!(", {r}"));
-        writeln!(out, "  process ({clk}{sensitivity})").unwrap();
-        writeln!(out, "    variable {state} : {ty} := {zero};\n  begin").unwrap();
-        if let Some(r) = clear {
-            writeln!(out, "    if {r} = '1' then\n      {state} := {zero};").unwrap();
-            writeln!(out, "    elsif {edge}({clk}) then").unwrap();
-        } else {
-            writeln!(out, "    if {edge}({clk}) then").unwrap();
+        // A latch must also wake on its data and enable inputs.
+        let mut sensitivity = vec![clk.as_str()];
+        if level {
+            sensitivity.push(&d);
+            sensitivity.extend(enable.as_deref());
         }
+        sensitivity.extend(clear.as_deref());
+        sensitivity.extend(preset.as_deref());
+        let trigger = match (level, active_high) {
+            (false, true) => format!("rising_edge({clk})"),
+            (false, false) => format!("falling_edge({clk})"),
+            (true, true) => format!("{clk} = '1'"),
+            (true, false) => format!("{clk} = '0'"),
+        };
+        writeln!(out, "  process ({})", sensitivity.join(", ")).unwrap();
+        writeln!(out, "    variable {state} : {ty} := {zero};\n  begin").unwrap();
+        // Clear wins over preset, as in the simulator. Only D flip-flops
+        // (one bit wide) have a preset.
+        let mut branch = "if";
+        for (control, value) in [(&clear, zero), (&preset, "'1'")] {
+            if let Some(control) = control {
+                writeln!(
+                    out,
+                    "    {branch} {control} = '1' then\n      {state} := {value};"
+                )
+                .unwrap();
+                branch = "elsif";
+            }
+        }
+        writeln!(out, "    {branch} {trigger} then").unwrap();
         if let Some(en) = enable {
             writeln!(out, "      if {en} = '1' then {state} := {d}; end if;").unwrap();
         } else {
@@ -121,20 +144,50 @@ pub(crate) fn emit(c: &ComponentInstance, w: &CircuitWires, vhdl: bool, out: &mu
         } else {
             format!("[{}:0] ", width - 1)
         };
-        let edge = if rising { "posedge" } else { "negedge" };
-        let sensitivity = clear
-            .as_ref()
-            .map_or(String::new(), |r| format!(" or posedge {r}"));
-        writeln!(out, "  reg {range}{state} = 0;").unwrap();
-        writeln!(out, "  always @({edge} {clk}{sensitivity}) begin").unwrap();
-        if let Some(r) = clear {
-            writeln!(out, "    if ({r}) {state} <= 0; else").unwrap();
-        }
-        if let Some(en) = enable {
-            writeln!(out, "    if ({en}) {state} <= {d};").unwrap();
+        if level {
+            // Yosys cannot map an initialized latch, so only simulators set one.
+            writeln!(out, "  reg {range}{state};\n`ifndef SYNTHESIS").unwrap();
+            writeln!(out, "  initial {state} = 0;\n`endif").unwrap();
         } else {
-            writeln!(out, "    {state} <= {d};").unwrap();
+            writeln!(out, "  reg {range}{state} = 0;").unwrap();
         }
+        // Releasing clear while preset is still high must set the cell. An edge
+        // sensitive block only sees that if the set signal is gated by clear.
+        let set = match (&preset, &clear) {
+            (Some(p), Some(r)) if !level => {
+                let set = format!("{q}_set");
+                writeln!(out, "  wire {set} = {p} & ~{r};").unwrap();
+                Some(set)
+            }
+            _ => preset,
+        };
+        if level {
+            out.push_str("  always @* begin\n");
+        } else {
+            let edge = if active_high { "posedge" } else { "negedge" };
+            let asynchronous: String = [&clear, &set]
+                .into_iter()
+                .flatten()
+                .map(|signal| format!(" or posedge {signal}"))
+                .collect();
+            writeln!(out, "  always @({edge} {clk}{asynchronous}) begin").unwrap();
+        }
+        let assign = if level { "=" } else { "<=" };
+        out.push_str("    ");
+        for (control, value) in [(&clear, "0"), (&set, "1")] {
+            if let Some(control) = control {
+                write!(out, "if ({control}) {state} {assign} {value};\n    else ").unwrap();
+            }
+        }
+        let mut conditions = Vec::new();
+        if level {
+            conditions.push(if active_high { clk } else { format!("!{clk}") });
+        }
+        conditions.extend(enable);
+        if !conditions.is_empty() {
+            write!(out, "if ({}) ", conditions.join(" && ")).unwrap();
+        }
+        writeln!(out, "{state} {assign} {d};").unwrap();
         writeln!(out, "  end\n  assign {q} = {state};").unwrap();
         if let Some(nq) = qbar {
             writeln!(out, "  assign {nq} = ~{state};").unwrap();

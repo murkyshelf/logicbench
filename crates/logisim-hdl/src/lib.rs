@@ -4,6 +4,7 @@
 pub mod blif;
 pub mod boards;
 pub mod flow;
+pub mod program;
 pub mod reports;
 pub mod rtl;
 pub mod fpga;
