@@ -1,0 +1,15 @@
+[package]
+name = "logisim-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "logisim-evolution-rs"
+path = "src/main.rs"
+
+[dependencies]
+logisim-data = { path = "../logisim-data" }
+logisim-cli = { path = "../logisim-cli" }
+logisim-gui = { path = "../logisim-gui" }
+clap.workspace = true

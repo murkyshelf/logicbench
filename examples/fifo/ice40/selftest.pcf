@@ -1,0 +1,7 @@
+# HX1K TQ144 clock and LED assignments from nextpnr-ice40 examples/blinky
+set_io clki 21
+set_io led1 99
+set_io led2 98
+set_io led3 97
+set_io led4 96
+set_io led5 95

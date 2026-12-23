@@ -1,0 +1,14 @@
+[package]
+name = "logisim-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+logisim-data = { path = "../logisim-data" }
+logisim-draw = { path = "../logisim-draw" }
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rand.workspace = true

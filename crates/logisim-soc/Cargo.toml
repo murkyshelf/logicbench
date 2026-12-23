@@ -1,0 +1,11 @@
+[package]
+name = "logisim-soc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+logisim-data = { path = "../logisim-data" }
+logisim-core = { path = "../logisim-core" }
+serde.workspace = true
+thiserror.workspace = true

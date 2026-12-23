@@ -1,0 +1,26 @@
+[package]
+name = "logisim-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gpui = "=0.2.2"
+tempfile = "3"
+logisim-data = { path = "../logisim-data" }
+logisim-draw = { path = "../logisim-draw" }
+logisim-core = { path = "../logisim-core" }
+logisim-analyze = { path = "../logisim-analyze" }
+logisim-soc = { path = "../logisim-soc" }
+logisim-hdl = { path = "../logisim-hdl" }
+logisim-spice = { path = "../logisim-spice" }
+logisim-std = { path = "../logisim-std" }
+logisim-file = { path = "../logisim-file" }
+image.workspace = true
+anyhow.workspace = true
+unicode-segmentation = "1.13"
+chrono.workspace = true
+dirs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

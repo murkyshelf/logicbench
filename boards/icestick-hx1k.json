@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "board": "icestick-hx1k",
+  "pins": [
+    {"port": "clki", "direction": "input", "pin": "21"},
+    {"port": "led1", "direction": "output", "pin": "99"},
+    {"port": "led2", "direction": "output", "pin": "98"},
+    {"port": "led3", "direction": "output", "pin": "97"},
+    {"port": "led4", "direction": "output", "pin": "96"},
+    {"port": "led5", "direction": "output", "pin": "95"}
+  ]
+}

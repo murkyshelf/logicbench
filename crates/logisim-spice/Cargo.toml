@@ -1,0 +1,25 @@
+[package]
+name = "logisim-spice"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+logisim-data = { path = "../logisim-data" }
+logisim-draw = { path = "../logisim-draw" }
+logisim-core = { path = "../logisim-core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+libloading.workspace = true
+num-complex.workspace = true
+thevenin.workspace = true
+thevenin-types.workspace = true
+thevenin-cirq.workspace = true
+thevenin-control.workspace = true
+cirq-spice-import.workspace = true
+cirq-ir.workspace = true
+dune-raw.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

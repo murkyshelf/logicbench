@@ -1,0 +1,20 @@
+# Passing sequential test vectors for the 1-entry elastic FIFO (`main`)
+# Covers: reset, push, backpressure hold, simultaneous pop+push, drain, and reset-while-full.
+<set> <seq> clk rst in_valid in_data[4] out_ready in_ready out_valid out_data[4]
+
+# Set 1: Reset -> Push 0xA -> Hold under backpressure -> Simultaneous pop+push 0x5 -> Drain
+1  1  0  1  0  0x0  0  1  0  0x0
+1  2  1  1  0  0x0  0  1  0  0x0
+1  3  0  0  1  0xA  0  1  0  0x0
+1  4  1  0  1  0xA  0  0  1  0xA
+1  5  0  0  1  0x5  0  0  1  0xA
+1  6  1  0  1  0x5  0  0  1  0xA
+1  7  0  0  1  0x5  1  1  1  0xA
+1  8  1  0  1  0x5  1  1  1  0x5
+1  9  0  0  0  0x0  1  1  1  0x5
+1 10  1  0  0  0x0  1  1  0  <DC>
+
+# Set 2: Push 0xC then assert async reset while full
+2  1  0  0  1  0xC  0  1  0  0x0
+2  2  1  0  1  0xC  0  0  1  0xC
+2  3  0  1  0  0x0  0  1  0  0x0

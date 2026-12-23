@@ -1,0 +1,51 @@
+[workspace]
+members = [
+    "crates/logisim-data",
+    "crates/logisim-draw",
+    "crates/logisim-core",
+    "crates/logisim-analyze",
+    "crates/logisim-soc",
+    "crates/logisim-hdl",
+    "crates/logisim-spice",
+    "crates/logisim-std",
+    "crates/logisim-file",
+    "crates/logisim-cli",
+    "crates/logisim-gui",
+    "crates/logisim-app",
+]
+resolver = "2"
+
+[workspace.package]
+version = "5.2.0-dev"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/logisim-evolution/logisim-evolution"
+
+[workspace.dependencies]
+anyhow = "1.0"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+roxmltree = "0.21"
+quick-xml = "0.41"
+xmlwriter = "0.1"
+clap = { version = "4.6", features = ["derive"] }
+rand = "0.9"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp"] }
+zip = { version = "8.6", default-features = false, features = ["deflate"] }
+base64 = "0.22"
+dirs = "6.0"
+chrono = "0.4"
+log = "0.4"
+libloading = "0.8"
+num-complex = "0.4"
+thevenin = "0.5.0"
+thevenin-types = "0.5.0"
+thevenin-cirq = "0.5.0"
+thevenin-control = "0.5.0"
+cirq-spice-import = "0.5.0"
+cirq-ir = "0.5.0"
+dune-raw = "0.8.1"
+
+[profile.dev.package."*"]
+opt-level = 2

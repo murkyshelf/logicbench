@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "board": "ulx3s-85f",
+  "pins": [
+    {"port": "clki", "direction": "input", "pin": "G2"},
+    {"port": "led1", "direction": "output", "pin": "B2"},
+    {"port": "led2", "direction": "output", "pin": "C2"},
+    {"port": "led3", "direction": "output", "pin": "C1"},
+    {"port": "led4", "direction": "output", "pin": "D2"},
+    {"port": "led5", "direction": "output", "pin": "D1"}
+  ]
+}

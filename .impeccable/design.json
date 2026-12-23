@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T13:58:00+05:30",
+  "title": "Design System: Logisim-evolution (Rust / Qt 6 EDA Workbench)",
+  "extensions": {
+    "colorMeta": {
+      "drafting-cobalt": {
+        "role": "primary",
+        "displayName": "Drafting Cobalt",
+        "canonical": "#4B93EC",
+        "tonalRamp": ["#131C2A", "#1C2B40", "#223856", "#2E5488", "#3B72BA", "#4B93EC", "#7CB4F4", "#B8D6FA"]
+      },
+      "dock-graphite": {
+        "role": "neutral",
+        "displayName": "Dock Graphite",
+        "canonical": "#1B1E24",
+        "tonalRamp": ["#101216", "#15181E", "#1B1E24", "#20242B", "#252931", "#2E333E", "#4F5768", "#939CB0"]
+      },
+      "signal-high": {
+        "role": "semantic",
+        "displayName": "Signal High",
+        "canonical": "#3DDC84",
+        "tonalRamp": ["#0C2919", "#14472B", "#1F6E43", "#2A985C", "#3DDC84", "#6CE7A4", "#A4F2C6", "#D9FAE7"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Dock Header", "purpose": "Pane titles and property group labels." },
+      "body": { "displayName": "Workbench UI", "purpose": "Menus, component browser rows, dialogs, and controls." },
+      "label": { "displayName": "Property & Tab Label", "purpose": "Inspector keys, sheet tabs, breadcrumbs, statusbar hints." },
+      "mono": { "displayName": "CAD Telemetry", "purpose": "Rulers, title block, XY/dX/dY coordinates, Hz, and truth tables." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "immediate-detent", "value": "0ms", "purpose": "CAD tool selection, pin reticles, and crosshair tracking respond instantaneously with zero lag." }
+    ],
+    "breakpoints": [
+      { "name": "min-workstation", "value": "960px" },
+      { "name": "reference-desktop", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Active Tool Detent Button",
+      "kind": "button",
+      "refersTo": "tool-detent-active",
+      "description": "Primary CAD toolstrip button showing full 1px cobalt border and filled detent when active.",
+      "html": "<button class=\"ds-btn-detent\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-5M2 9h5m-5 6h5M9 5c6 0 8 3.5 8 7s-2 7-8 7H7V5z\"/></svg></button>",
+      "css": ".ds-btn-detent { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 2px; border: 1px solid #4B93EC; background: #223856; color: #FFFFFF; cursor: pointer; } .ds-btn-detent:hover { background: #2A456A; }"
+    },
+    {
+      "name": "Muted Display Toggle",
+      "kind": "button",
+      "refersTo": "tool-toggle-muted",
+      "description": "Neutral machined button toggle for CAD rulers, grid, sheet frame, and crosshair.",
+      "html": "<button class=\"ds-btn-muted\" type=\"button\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18m6-18v18\"/></svg></button>",
+      "css": ".ds-btn-muted { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 2px; border: 1px solid #4F5768; background: #252931; color: #E4E8F0; cursor: pointer; } .ds-btn-muted:hover { background: #2C313B; }"
+    },
+    {
+      "name": "Property Grid Row",
+      "kind": "custom",
+      "refersTo": "inspector-cell",
+      "description": "FreeCAD-style alternating two-column attribute row inside a collapsible group.",
+      "html": "<div class=\"ds-prop-row\"><span class=\"ds-prop-key\">Number of Inputs</span><span class=\"ds-prop-sep\"></span><span class=\"ds-prop-val\">2</span></div>",
+      "css": ".ds-prop-row { display: flex; align-items: center; height: 25px; padding: 0 8px; background: #1B1E24; border-bottom: 1px solid #252A34; font-family: system-ui, sans-serif; font-size: 11px; } .ds-prop-key { width: 118px; color: #B4BBC9; } .ds-prop-sep { width: 1px; height: 100%; background: #252A34; margin-right: 8px; } .ds-prop-val { color: #E4E8F0; font-family: monospace; }"
+    },
+    {
+      "name": "Command Finder Input",
+      "kind": "input",
+      "refersTo": "command-input",
+      "description": "Compact sharp-edged search field used for library filtering and Ctrl+K command launcher.",
+      "html": "<div class=\"ds-input-wrap\"><input class=\"ds-input-cmd\" value=\"Filter components...\" /></div>",
+      "css": ".ds-input-cmd { width: 100%; height: 26px; padding: 0 8px; background: #12151A; color: #E4E8F0; border: 1px solid #2E333E; border-radius: 2px; font-size: 12px; outline: none; } .ds-input-cmd:focus { border-color: #4B93EC; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ruled Drafting Bench",
+    "overview": "Logisim-evolution (Rust) merges the drafting discipline of KiCad Eeschema with the structured dock and tabular property model of FreeCAD 1.0. Every screen treats the active schematic canvas—enclosed inside an ISO 7200 drawing frame with world-coordinate rulers and an engineering title block—as the central artifact, framed by quiet 1px-separated docks rather than shadowed cards or SaaS chrome.",
+    "keyCharacteristics": [
+      "Synchronized Drafting Charcoal (Dark) and Engineering Vellum (Light) palettes sharing identical semantic role structure across QML widgets and QPainter canvases.",
+      "Three-zone horizontal CAD workbench: resizable Left Model/Library & Grouped Property Dock, Center Open-Sheet Tab Bar + Ruled Viewport + Collapsible Bottom Dock, and Right Vertical KiCad Drafting Toolstrip.",
+      "Monochrome Lucide 24px vector stroke icons dynamically recolored through LogisimIconProvider, with zero Unicode glyph substitutes.",
+      "Monospaced tabular figures for live XY, dX/dY, grid pitch, frequency, register dumps, and truth tables so numerical telemetry never shifts column alignment."
+    ],
+    "rules": [
+      {
+        "name": "The Zero Decorative Accent Rule",
+        "body": "Reserve saturated cobalt for active drafting modes and focus/selection rings, and reserve green/amber/red exclusively for hardware signal values and diagnostic state; secondary display toggles (Grid, Rulers, ISO Sheet, Crosshair, Bottom Dock) use neutral machined surface detents (mutedToggle).",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use monochrome 24x24 stroke-width=\"2\" Lucide SVGs served via image://logisimicon/<key>/<hex> for every chevron, checkmark, add icon, and CAD tool.",
+      "Do keep integer font.pixelSize (10–13) and Layout.preferredWidth/Layout.preferredHeight inside QML layouts to avoid Qt 6.4 runtime warnings.",
+      "Do clip schematic grid dots inside the ISO drafting border and render the engineering title block after grid points so text stays crisp."
+    ],
+    "donts": [
+      "Don't substitute Unicode glyphs (▸, ▾, ✓, +) for UI icons or checkboxes.",
+      "Don't wrap inspector rows or toolbar groups in nested rounded cards or soft drop shadows.",
+      "Don't rely on Fusion's default dark CheckBox/Radio outline without explicit controlBorder indicators."
+    ]
+  }
+}

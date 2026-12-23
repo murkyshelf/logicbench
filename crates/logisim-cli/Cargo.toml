@@ -1,0 +1,18 @@
+[package]
+name = "logisim-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+logisim-data = { path = "../logisim-data" }
+logisim-core = { path = "../logisim-core" }
+logisim-analyze = { path = "../logisim-analyze" }
+logisim-soc = { path = "../logisim-soc" }
+logisim-hdl = { path = "../logisim-hdl" }
+logisim-spice = { path = "../logisim-spice" }
+logisim-std = { path = "../logisim-std" }
+logisim-file = { path = "../logisim-file" }
+anyhow.workspace = true
+clap.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project source="5.2.0-dev" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <lib desc="#Gates" name="1"/>
+  <lib desc="#Memory" name="2"/>
+  <lib desc="#Base" name="3"/>
+  <main name="main"/>
+  <options>
+    <a name="gateUndefined" val="ignore"/>
+    <a name="simlimit" val="1000"/>
+    <a name="simrand" val="0"/>
+  </options>
+  <circuit name="fifo_ctrl">
+    <a name="circuit" val="fifo_ctrl"/>
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+
+    <!-- Inputs -->
+    <comp lib="0" loc="(100,100)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,120)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="rst"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,140)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="in_valid"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,160)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="out_ready"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+
+    <!-- Outputs -->
+    <comp lib="0" loc="(560,100)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="in_ready"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(560,140)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="out_valid"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(560,180)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="wr_en"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+
+    <!-- State: full flag -->
+    <comp lib="2" loc="(370,120)" name="D Flip-Flop">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="full_ff"/>
+      <a name="trigger" val="rising"/>
+    </comp>
+
+    <!-- Combinational logic -->
+    <comp lib="1" loc="(220,210)" name="NOT Gate"/>
+    <comp lib="1" loc="(280,200)" name="AND Gate">
+      <a name="inputs" val="2"/>
+      <a name="size" val="30"/>
+    </comp>
+    <comp lib="1" loc="(330,130)" name="OR Gate">
+      <a name="inputs" val="2"/>
+      <a name="size" val="30"/>
+    </comp>
+    <comp lib="1" loc="(490,100)" name="OR Gate">
+      <a name="inputs" val="2"/>
+      <a name="size" val="30"/>
+    </comp>
+    <comp lib="1" loc="(490,220)" name="AND Gate">
+      <a name="inputs" val="2"/>
+      <a name="size" val="30"/>
+    </comp>
+
+    <!-- clk -> DFF CK (360,170) -->
+    <wire from="(100,100)" to="(140,100)"/>
+    <wire from="(140,100)" to="(140,170)"/>
+    <wire from="(140,170)" to="(360,170)"/>
+
+    <!-- rst -> DFF CLR (390,180) -->
+    <wire from="(100,120)" to="(120,120)"/>
+    <wire from="(120,120)" to="(120,250)"/>
+    <wire from="(120,250)" to="(390,250)"/>
+    <wire from="(390,250)" to="(390,180)"/>
+
+    <!-- in_valid -> wr_en AND input 0 (460,210) -->
+    <wire from="(100,140)" to="(160,140)"/>
+    <wire from="(160,140)" to="(160,240)"/>
+    <wire from="(160,240)" to="(430,240)"/>
+    <wire from="(430,240)" to="(430,210)"/>
+    <wire from="(430,210)" to="(460,210)"/>
+
+    <!-- out_ready -> NOT (190,210) and in_ready OR input 1 (460,110) -->
+    <wire from="(100,160)" to="(180,160)"/>
+    <wire from="(180,160)" to="(180,210)"/>
+    <wire from="(180,210)" to="(190,210)"/>
+    <wire from="(180,160)" to="(180,110)"/>
+    <wire from="(180,110)" to="(460,110)"/>
+
+    <!-- ~out_ready -> hold AND input 1 (250,210) -->
+    <wire from="(220,210)" to="(250,210)"/>
+
+    <!-- full (Q at 420,130) -> out_valid (560,140) and hold AND input 0 (250,190) -->
+    <wire from="(420,130)" to="(520,130)"/>
+    <wire from="(520,130)" to="(520,140)"/>
+    <wire from="(520,140)" to="(560,140)"/>
+    <wire from="(420,130)" to="(420,80)"/>
+    <wire from="(420,80)" to="(240,80)"/>
+    <wire from="(240,80)" to="(240,190)"/>
+    <wire from="(240,190)" to="(250,190)"/>
+
+    <!-- !full (!Q at 420,170) -> in_ready OR input 0 (460,90) -->
+    <wire from="(420,170)" to="(440,170)"/>
+    <wire from="(440,170)" to="(440,90)"/>
+    <wire from="(440,90)" to="(460,90)"/>
+
+    <!-- in_ready (490,100) -> pin (560,100) and wr_en AND input 1 (460,230) -->
+    <wire from="(490,100)" to="(500,100)"/>
+    <wire from="(500,100)" to="(560,100)"/>
+    <wire from="(500,100)" to="(500,260)"/>
+    <wire from="(500,260)" to="(450,260)"/>
+    <wire from="(450,260)" to="(450,230)"/>
+    <wire from="(450,230)" to="(460,230)"/>
+
+    <!-- wr_en (490,220) -> pin (560,180) and next_full OR input 0 (300,120) -->
+    <wire from="(490,220)" to="(520,220)"/>
+    <wire from="(520,220)" to="(520,180)"/>
+    <wire from="(520,180)" to="(560,180)"/>
+    <wire from="(520,220)" to="(520,280)"/>
+    <wire from="(520,280)" to="(290,280)"/>
+    <wire from="(290,280)" to="(290,120)"/>
+    <wire from="(290,120)" to="(300,120)"/>
+
+    <!-- hold_full (280,200) -> next_full OR input 1 (300,140) -->
+    <wire from="(280,200)" to="(280,140)"/>
+    <wire from="(280,140)" to="(300,140)"/>
+
+    <!-- next_full (330,130) -> DFF D (360,130) -->
+    <wire from="(330,130)" to="(360,130)"/>
+  </circuit>
+
+  <circuit name="elastic_fifo_1entry">
+    <a name="circuit" val="elastic_fifo_1entry"/>
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+
+    <!-- Inputs -->
+    <comp lib="0" loc="(100,100)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,120)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="rst"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,140)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="in_valid"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,160)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="in_data"/>
+      <a name="type" val="input"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="0" loc="(100,180)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="out_ready"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+
+    <!-- Outputs -->
+    <comp lib="0" loc="(640,100)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="in_ready"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(640,120)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="out_valid"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(640,200)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="out_data"/>
+      <a name="type" val="output"/>
+      <a name="width" val="4"/>
+    </comp>
+
+    <!-- Subcircuit: controller -->
+    <comp loc="(400,100)" name="fifo_ctrl"/>
+
+    <!-- Data storage: 4-bit Register -->
+    <comp lib="2" loc="(480,200)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="data_reg"/>
+      <a name="trigger" val="rising"/>
+      <a name="width" val="4"/>
+    </comp>
+
+    <!-- clk -> ctrl (200,100) and reg CK (480,270) -->
+    <wire from="(100,100)" to="(130,100)"/>
+    <wire from="(130,100)" to="(200,100)"/>
+    <wire from="(130,100)" to="(130,270)"/>
+    <wire from="(130,270)" to="(480,270)"/>
+
+    <!-- rst -> ctrl (200,120) and reg CLR (510,290) -->
+    <wire from="(100,120)" to="(110,120)"/>
+    <wire from="(110,120)" to="(200,120)"/>
+    <wire from="(110,120)" to="(110,290)"/>
+    <wire from="(110,290)" to="(510,290)"/>
+
+    <!-- in_valid -> ctrl (200,140) -->
+    <wire from="(100,140)" to="(200,140)"/>
+
+    <!-- in_data -> reg IN (480,230) -->
+    <wire from="(100,160)" to="(150,160)"/>
+    <wire from="(150,160)" to="(150,230)"/>
+    <wire from="(150,230)" to="(480,230)"/>
+
+    <!-- out_ready -> ctrl (200,160) -->
+    <wire from="(100,180)" to="(180,180)"/>
+    <wire from="(180,180)" to="(180,160)"/>
+    <wire from="(180,160)" to="(200,160)"/>
+
+    <!-- ctrl outputs -->
+    <wire from="(400,100)" to="(640,100)"/>
+    <wire from="(400,120)" to="(640,120)"/>
+    <wire from="(400,140)" to="(440,140)"/>
+    <wire from="(440,140)" to="(440,250)"/>
+    <wire from="(440,250)" to="(480,250)"/>
+
+    <!-- reg OUT (540,230) -> out_data (640,200) -->
+    <wire from="(540,230)" to="(580,230)"/>
+    <wire from="(580,230)" to="(580,200)"/>
+    <wire from="(580,200)" to="(640,200)"/>
+  </circuit>
+
+  <circuit name="main">
+    <a name="circuit" val="main"/>
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+
+    <!-- Top-level Clock & Inputs -->
+    <comp lib="0" loc="(100,100)" name="Clock">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="highDuration" val="1"/>
+      <a name="label" val="clk"/>
+      <a name="lowDuration" val="1"/>
+      <a name="phaseOffset" val="0"/>
+    </comp>
+    <comp lib="0" loc="(100,120)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="rst"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,140)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="in_valid"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(100,160)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="in_data"/>
+      <a name="type" val="input"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="0" loc="(100,180)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="east"/>
+      <a name="label" val="out_ready"/>
+      <a name="type" val="input"/>
+      <a name="width" val="1"/>
+    </comp>
+
+    <!-- Subcircuit: 1-entry elastic FIFO -->
+    <comp loc="(400,100)" name="elastic_fifo_1entry"/>
+
+    <!-- Top-level Outputs -->
+    <comp lib="0" loc="(500,100)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="in_ready"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(500,120)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="out_valid"/>
+      <a name="type" val="output"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="0" loc="(500,140)" name="Pin">
+      <a name="appearance" val="NewPins"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="out_data"/>
+      <a name="type" val="output"/>
+      <a name="width" val="4"/>
+    </comp>
+
+    <wire from="(100,100)" to="(200,100)"/>
+    <wire from="(100,120)" to="(200,120)"/>
+    <wire from="(100,140)" to="(200,140)"/>
+    <wire from="(100,160)" to="(200,160)"/>
+    <wire from="(100,180)" to="(200,180)"/>
+
+    <wire from="(400,100)" to="(500,100)"/>
+    <wire from="(400,120)" to="(500,120)"/>
+    <wire from="(400,140)" to="(500,140)"/>
+  </circuit>
+</project>

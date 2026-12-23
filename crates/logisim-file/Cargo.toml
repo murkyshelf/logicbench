@@ -1,0 +1,21 @@
+[package]
+name = "logisim-file"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tempfile = "3"
+logisim-data = { path = "../logisim-data" }
+logisim-draw = { path = "../logisim-draw" }
+logisim-core = { path = "../logisim-core" }
+logisim-spice = { path = "../logisim-spice" }
+chrono.workspace = true
+roxmltree.workspace = true
+thiserror.workspace = true
+xmlwriter.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+logisim-std = { path = "../logisim-std" }
+logisim-hdl = { path = "../logisim-hdl" }

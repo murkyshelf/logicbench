@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Logisim Evolution
+GenericName=VLSI Design and Verification
+Comment=Design circuits, run test vectors and inspect simulation traces
+Exec=logisim-evolution-rs %F
+Icon=logisim-evolution-rs
+Terminal=false
+Categories=Electronics;Science;Engineering;
+MimeType=application/x-logisim-circ;
+Keywords=logic;circuit;simulator;digital;fpga;hdl;
+StartupNotify=true
+StartupWMClass=logisim-evolution-rs
