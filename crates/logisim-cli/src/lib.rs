@@ -98,7 +98,7 @@ impl TtyFormat {
         .requires_all(["top_module", "files"])
         .conflicts_with_all([
             "version", "tty", "toplevel_circuit", "load", "save", "test_vector", "test_circuit",
-            "new_file_format", "test_fpga", "build_fpga", "check_fpga_tools", "clear_prefs",
+            "new_file_format", "test_fpga", "build_fpga", "check_fpga_tools", "clear_prefs", "program_fpga",
             "import_verilog", "out", "undefined", "import_asc", "export_asc", "spice_netlist",
             "spice", "spice_backend", "spice_raw", "spice_csv", "substitute", "max_ticks",
         ])
@@ -153,6 +153,14 @@ pub struct CliArgs {
     /// Rebuild a trusted FPGA snapshot in a fresh directory and verify its bitstream
     #[arg(long, value_names = ["RUN_JSON", "FRESH_DIR"], num_args = 2, exclusive = true)]
     pub replay_fpga: Vec<PathBuf>,
+
+    /// Show what a successful build would flash. Add `--confirm` to program the board
+    #[arg(long, value_name = "RUN_JSON", conflicts_with_all = ["build_fpga", "replay_fpga", "test_fpga", "check_fpga_tools"])]
+    pub program_fpga: Option<PathBuf>,
+
+    /// Full bitstream SHA256 printed by `--program-fpga`, required to write to hardware
+    #[arg(long, value_name = "SHA256", requires = "program_fpga")]
+    pub confirm: Option<String>,
 
     /// Check tool availability for an FPGA board without building a design
     #[arg(long, value_name = "BOARD", conflicts_with_all = ["build_fpga", "test_fpga"])]
@@ -259,6 +267,7 @@ impl CliArgs {
             || !self.build_fpga.is_empty()
             || !self.replay_fpga.is_empty()
             || self.check_fpga_tools.is_some()
+            || self.program_fpga.is_some()
             || self.import_verilog.is_some()
             || self.lint_verilog
             || self.simulate_verilog
@@ -300,6 +309,28 @@ pub fn execute_cli_with_kbd(
         let job = logisim_hdl::flow::BuildJob::replay(manifest, destination)
             .map_err(|e| CliError::Message(format!("{e:#}")))?;
         return finish_fpga(job, out);
+    }
+
+    if let Some(manifest) = &args.program_fpga {
+        let fail = |e: anyhow::Error| CliError::Message(format!("{e:#}"));
+        let plan = logisim_hdl::program::ProgramPlan::load(manifest).map_err(fail)?;
+        writeln!(
+            out,
+            "Board: {}\nProgrammer: {}\nBitstream SHA256: {}",
+            plan.board, plan.programmer, plan.sha256
+        )?;
+        let Some(confirm) = &args.confirm else {
+            writeln!(
+                out,
+                "Nothing was programmed. Check the board, then rerun with --confirm <SHA256>."
+            )?;
+            return Ok(EXIT_SUCCESS);
+        };
+        out.flush()?;
+        plan.flash(Path::new(plan.programmer), confirm)
+            .map_err(fail)?;
+        writeln!(out, "Programming finished.")?;
+        return Ok(EXIT_SUCCESS);
     }
 
     if args.lint_verilog || args.simulate_verilog {
